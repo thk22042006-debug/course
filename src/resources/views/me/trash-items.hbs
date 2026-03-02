@@ -1,0 +1,119 @@
+<div class="mt-4">
+  <div>
+    <a href="/me/stored/items">Quay lại</a>
+    <h3>Khóa học đã xóa</h3>
+    
+  </div>
+
+  <table class="table mt-4">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Tên khóa học</th>
+        <th>Trình độ</th>
+        <th>Thời gian xóa</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each items}}
+        <tr>
+          <th>{{sum @index 1}}</th>
+          <td>{{this.name}}</td>
+          <td>{{this.level}}</td>
+          <td>
+            {{this.deletedAt}}
+            <span class="float-right">
+              <a
+                href=""
+                class="btn-restored btn-link p-0 mr-2"
+                data-id="{{this._id}}"
+              >Khôi phục</a>
+              <a
+                href="#"
+                class="btn btn-link p-0 text-danger"
+                data-toggle="modal"
+                data-target="#delete-items-modal"
+                data-id="{{this._id}}"
+              >
+                Xóa
+              </a>
+            </span>
+          </td>
+        </tr>
+      {{else}}
+        <tr>
+          <td colspan="5"  class="text-center">
+            Thùng rác trống
+           
+          </td>
+        </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div>
+
+<!-- form delete ẩn -->
+<form name="delete-form" method="POST"></form>
+<form name="restore-form" method="POST"></form>
+
+<!-- modal confirm delete -->
+<div class="modal fade" id="delete-items-modal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Xóa khóa học</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        Bạn chắc chắn muốn xóa khóa học này chứ?
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">
+          Hủy
+        </button>
+        <button id="btn-delete-item" type="button" class="btn btn-danger">
+          Xóa bỏ
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- script -->
+<script>
+  
+  document.addEventListener('DOMContentLoaded', function () {
+    var itemId;
+    var deleteForm = document.forms['delete-form'];
+    var restoreForm = document.forms['restore-form'];
+    var btnDeleteItem = document.getElementById('btn-delete-item');
+    var btnRestored=$('.btn-restored')
+
+  // Khi modal hiện ra, lấy ID của item
+    $('#delete-items-modal').on('show.bs.modal', function (event) {
+    var button = $(event.relatedTarget);
+     itemId = button.data('id');
+    });
+
+  // Khi nhấn nút xóa, submit form
+    btnDeleteItem.onclick = function () {
+    deleteForm.action = '/items/' + itemId + '/force?_method=DELETE';
+    deleteForm.submit();
+    };
+    // restore button click
+    // khôi phục
+    btnRestored.click(function(e){
+       e.preventDefault()
+       var itemId=$(this).data('id')
+       restoreForm.action = '/items/' + itemId + '/restore?_method=PATCH';
+       restoreForm.submit();
+    })
+  });
+</script>

@@ -1,0 +1,30 @@
+<div class="mt-4">
+  <h3>
+    Đăng khóa học
+  </h3>
+  <form method="POST" action="/items/store">
+    <div class="mb-3">
+      <label for="description" class="form-label">Mô tả khóa học</label>
+      <input type="text" class="form-control" name="description" />
+
+    </div>
+    <div class="mb-3">
+      <label for="name" class="form-label">Name</label>
+      <input type="text" class="form-control" name="name" />
+
+    </div>
+    <div class="mb-3">
+      <label for="level" class="form-label">level</label>
+      <input type="text" class="form-control" name="level" />
+
+    </div>
+    <div class="mb-3">
+      <label for="videoId" class="form-label">videoId</label>
+      <input type="text" class="form-control" name="videoId" />
+      <img src="{{item.img}}" alt="" />
+
+    </div>
+
+    <button type="submit" class="btn btn-primary">Thêm</button>
+  </form>
+</div>

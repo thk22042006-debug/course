@@ -1,0 +1,195 @@
+<form name="container-form" method="POST" action="/items/handle-form-actions" class="mt-4">
+  <div>
+    <h3>Khóa học của tôi</h3>
+    {{!{{#if deletedCount}}
+    <a href="/me/trash/items">Thùng rác ({{deletedcount}})</a>
+    {{!/if}}
+  </div>
+  <div class="mt-4 d-flex align-items-center">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" value="" id="checkbox-all">
+      <label class="form-check-label" for="checkbox-all">Chọn tất cả</label>
+    </div>
+    <select class="form-control form-control-sm checkbox-select-all-options" name="action" required>
+      <option value="">--Hành động</option>
+      <option value="delete">Xóa</option>
+      </select>
+      <button class="btn btn-primary btn-sm btn-check-all-submit" disabled>Thực hiện</button>
+  </div>
+  
+
+  <table class="table mt-4">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>
+          Tên khóa học
+          {{{sortable 'name' _sort}}}
+
+        </th>
+          
+        </th>
+        <th>Trình độ</th>
+        <th>Thời gian tạo</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each items}}
+        <tr>
+          <td>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="itemIds[]" value="{{this._id}}" >
+                
+              </div>
+          </td>
+          <th>{{sum @index 1}}</th>
+          <td>{{this.name}}</td>
+          <td>{{this.level}}</td>
+          <td>
+            {{this.createdAt}}
+            <span class="float-right">
+              <a
+                href="/items/{{this._id}}/edit"
+                class="btn btn-link p-0 mr-2"
+              >Sửa</a>
+              <a
+                href="#"
+                class="btn btn-link p-0 text-danger"
+                data-toggle="modal"
+                data-target="#delete-items-modal"
+                data-id="{{this._id}}"
+              >
+                Xóa
+              </a>
+            </span>
+          </td>
+        </tr>
+      {{else}}
+        <tr>
+          <td colspan="5"  class="text-center">
+            Bạn chưa đăng khóa học nào!!!!
+            <a href="/items/create">Đăng khóa học</a>
+          </td>
+        </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</form>
+
+<!-- form delete ẩn -->
+<form name="delete-form" method="POST"></form>
+
+<!-- modal confirm delete -->
+<div class="modal fade" id="delete-items-modal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Xóa khóa học</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        Bạn chắc chắn muốn xóa khóa học này chứ?
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">
+          Hủy
+        </button>
+        <button id="btn-delete-item" type="button" class="btn btn-danger">
+          Xóa bỏ
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- script -->
+<script>
+  
+  document.addEventListener('DOMContentLoaded', function () {
+    var itemId;
+    var deleteForm = document.forms['delete-form'];
+    //var containerForm = document.forms['container-form'];
+    var containerForm = $('form[name="container-form"]')
+    var btnDeleteItem = document.getElementById('btn-delete-item');
+    var checkboxAll=$('#checkbox-all')
+    var itemCheckbox=$('input[name="itemIds[]"]')
+    var checkAllSubmitBtn=$('.btn-check-all-submit')
+
+
+
+  // Khi modal hiện ra, lấy ID của item
+    $('#delete-items-modal').on('show.bs.modal', function (event) {
+    var button = $(event.relatedTarget);
+     itemId = button.data('id');
+    });
+
+  // Khi nhấn nút xóa, submit form
+    btnDeleteItem.onclick = function () {
+    deleteForm.action = '/items/' + itemId + '?_method=DELETE';
+    deleteForm.submit();
+    };
+
+    // khi mà checkboxAll click
+    checkboxAll.change(function(){
+      var isCheckedAll=$(this).is(':checked')
+      if(isCheckedAll){
+        itemCheckbox.prop('checked',true)
+      }
+      else{
+        itemCheckbox.prop('checked',false)
+      }
+      renderCheckAllSubmitBtn()
+
+    })
+
+    // items checkbox click
+    itemCheckbox.change(function(){
+      var isCheckedAll = itemCheckbox.length===$('input[name="itemIds[]"]:checked').length
+      checkboxAll.prop('checked',isCheckedAll)//(như if else bên trên)
+      renderCheckAllSubmitBtn()
+    })
+    //check all submit button click
+    //checkAllSubmitBtn.click(function(e){
+      //e.preventDefault()
+      //var isSubmittable=!.hasClass('disabled')
+      //if(isSubmittable){
+        //containerForm.submit();
+
+      //}
+    //})
+    checkAllSubmitBtn.on('submit', function(e){
+      var isSubmittable=!checkAllSubmitBtn.hasClass('disabled')
+      if(!isSubmittable){
+       e.preventDefault()
+
+      }
+    })
+
+
+
+
+
+    // render lại checkall submit 
+    // thực hiện hành động thực hiện
+
+    function renderCheckAllSubmitBtn(){
+      var checkedCount = $('input[name="itemIds[]"]:checked').length
+      if(checkedCount>0){
+        checkAllSubmitBtn.removeAttr('disabled')
+      }
+      // 
+      else{
+        checkAllSubmitBtn.attr('disabled', true)
+      }
+
+    }
+    
+  });
+</script>
